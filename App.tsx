@@ -46,7 +46,7 @@ const App: React.FC = () => {
 
   const groups = useMemo(() => {
     if (!activePlaylist) return [];
-    const uniqueGroups = Array.from(new Set(activePlaylist.channels.map(c => c.group || 'غير مصنف')));
+    const uniqueGroups = Array.from(new Set(activePlaylist.channels.map(c => c.group || 'Général')));
     return uniqueGroups.sort();
   }, [activePlaylist]);
 
@@ -56,7 +56,7 @@ const App: React.FC = () => {
       : (activePlaylist?.channels || []);
     
     if (activeGroup && viewMode === 'explorer') {
-      base = base.filter(c => (c.group || 'غير مصنف') === activeGroup);
+      base = base.filter(c => (c.group || 'Général') === activeGroup);
     }
 
     return base.filter(c => 
@@ -77,7 +77,7 @@ const App: React.FC = () => {
       setNewPlaylistUrl('');
       setNewPlaylistName('');
     } catch (err) {
-      alert('حدث خطأ في الاتصال. تأكد من رابط M3U');
+      alert('Erreur de connexion. Veuillez vérifier l\'URL M3U.');
     } finally {
       setLoading(false);
     }
@@ -99,38 +99,38 @@ const App: React.FC = () => {
   );
 
   return (
-    <div className="flex h-screen bg-[#050507] text-slate-100 overflow-hidden" dir="rtl">
-      {/* القائمة الجانبية الأيقونية */}
-      <aside className="w-24 bg-[#08080a] border-l border-white/5 flex flex-col items-center py-10 shrink-0 z-40">
+    <div className="flex h-screen bg-[#050507] text-slate-100 overflow-hidden" dir="ltr">
+      {/* Sidebar Iconique */}
+      <aside className="w-24 bg-[#08080a] border-r border-white/5 flex flex-col items-center py-10 shrink-0 z-40">
         <div className="w-14 h-14 bg-royal-gradient rounded-3xl flex items-center justify-center shadow-2xl shadow-indigo-500/40 mb-12">
           <PlayIcon />
         </div>
         
         <nav className="flex flex-col gap-8">
-          <button onClick={() => setViewMode('dashboard')} className={`p-4 rounded-2xl transition-all ${viewMode === 'dashboard' ? 'bg-indigo-600/20 text-indigo-400 ring-1 ring-indigo-500/50' : 'text-zinc-600 hover:text-indigo-400'}`}>
+          <button onClick={() => setViewMode('dashboard')} className={`p-4 rounded-2xl transition-all ${viewMode === 'dashboard' ? 'bg-indigo-600/20 text-indigo-400 ring-1 ring-indigo-500/50' : 'text-zinc-600 hover:text-indigo-400'}`} title="Dashboard">
             <MenuIcon />
           </button>
-          <button onClick={() => { setViewMode('explorer'); setActiveGroup(null); }} className={`p-4 rounded-2xl transition-all ${viewMode === 'explorer' ? 'bg-indigo-600/20 text-indigo-400 ring-1 ring-indigo-500/50' : 'text-zinc-600 hover:text-indigo-400'}`}>
+          <button onClick={() => { setViewMode('explorer'); setActiveGroup(null); }} className={`p-4 rounded-2xl transition-all ${viewMode === 'explorer' ? 'bg-indigo-600/20 text-indigo-400 ring-1 ring-indigo-500/50' : 'text-zinc-600 hover:text-indigo-400'}`} title="Explorateur">
             <PlayIcon />
           </button>
-          <button onClick={() => setViewMode('favorites')} className={`p-4 rounded-2xl transition-all ${viewMode === 'favorites' ? 'bg-indigo-600/20 text-indigo-400 ring-1 ring-indigo-500/50' : 'text-zinc-600 hover:text-indigo-400'}`}>
+          <button onClick={() => setViewMode('favorites')} className={`p-4 rounded-2xl transition-all ${viewMode === 'favorites' ? 'bg-indigo-600/20 text-indigo-400 ring-1 ring-indigo-500/50' : 'text-zinc-600 hover:text-indigo-400'}`} title="Favoris">
             <HeartIcon filled={viewMode === 'favorites'} />
           </button>
         </nav>
 
-        <button onClick={() => setShowAddModal(true)} className="mt-auto p-4 rounded-2xl text-zinc-600 hover:text-indigo-400 border border-dashed border-zinc-800">
+        <button onClick={() => setShowAddModal(true)} className="mt-auto p-4 rounded-2xl text-zinc-600 hover:text-indigo-400 border border-dashed border-zinc-800" title="Ajouter une playlist">
           <PlusIcon />
         </button>
       </aside>
 
       <main className="flex-1 flex flex-col relative overflow-hidden">
-        {/* هيدر متطور */}
+        {/* Header Professionnel */}
         <header className="h-24 px-12 flex items-center justify-between border-b border-white/5 bg-black/20 backdrop-blur-2xl z-20">
           <div className="flex items-center gap-6 w-full max-w-2xl">
             <SearchIcon />
             <input 
               type="text" 
-              placeholder="ابحث عن قناتك أو فيلمك المفضل..."
+              placeholder="Rechercher une chaîne ou un film..."
               className="bg-transparent border-none outline-none w-full text-xl font-semibold placeholder:text-zinc-700"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
@@ -138,13 +138,13 @@ const App: React.FC = () => {
           </div>
           {activeChannel && (
             <button onClick={() => setActiveChannel(null)} className="px-6 py-2 bg-zinc-900 rounded-full text-sm font-bold text-zinc-400 hover:bg-zinc-800 transition-all flex items-center gap-2">
-              <ArrowLeftIcon /> إغلاق المشغل
+              Quitter le lecteur <ArrowLeftIcon />
             </button>
           )}
         </header>
 
         <div className="flex-1 overflow-y-auto p-12 custom-scrollbar">
-          {/* مشغل الفيديو */}
+          {/* Lecteur Vidéo */}
           {activeChannel && (
             <div className="mb-12 w-full aspect-video bg-black rounded-[3rem] overflow-hidden border border-white/10 shadow-2xl relative group">
               <VideoPlayer channel={activeChannel} />
@@ -158,37 +158,37 @@ const App: React.FC = () => {
 
           {viewMode === 'dashboard' && (
             <div className="animate-in fade-in slide-in-from-bottom-5 duration-700">
-              <h1 className="text-6xl font-black mb-4 text-royal-gradient italic">المكتبة الذكية</h1>
-              <p className="text-zinc-500 text-lg mb-12">مرحبًا بك في IPTVjilit Pro. استعرض محتواك المنظم بكل سهولة.</p>
+              <h1 className="text-6xl font-black mb-4 text-royal-gradient italic tracking-tight">Bibliothèque Intelligente</h1>
+              <p className="text-zinc-500 text-lg mb-12">Bienvenue sur IPTVjilit Pro. Votre contenu, parfaitement organisé.</p>
 
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 mb-16">
                  {[
-                   { label: 'القنوات الحية', value: activePlaylist?.channels.length || 0, color: 'indigo' },
-                   { label: 'المفضلة', value: favorites.length, color: 'rose' },
-                   { label: 'التصنيفات', value: groups.length, color: 'violet' },
-                   { label: 'قوائم التشغيل', value: playlists.length, color: 'emerald' },
+                   { label: 'Chaînes en direct', value: activePlaylist?.channels.length || 0, color: 'indigo' },
+                   { label: 'Favoris', value: favorites.length, color: 'rose' },
+                   { label: 'Catégories', value: groups.length, color: 'violet' },
+                   { label: 'Playlists', value: playlists.length, color: 'emerald' },
                  ].map((stat, i) => (
                    <div key={i} className="bg-zinc-900/40 p-10 rounded-[2.5rem] border border-white/5 relative overflow-hidden group">
                       <div className={`absolute -top-10 -right-10 w-32 h-32 bg-${stat.color}-500 opacity-5 blur-3xl group-hover:opacity-10 transition-opacity`}></div>
-                      <p className="text-zinc-500 text-sm font-black uppercase tracking-widest mb-2">{stat.label}</p>
+                      <p className="text-zinc-500 text-xs font-black uppercase tracking-widest mb-2">{stat.label}</p>
                       <p className="text-5xl font-black">{stat.value}</p>
                    </div>
                  ))}
               </div>
 
-              {/* قسم المجلدات الفولدرات */}
-              <h2 className="text-3xl font-black mb-8">التصنيفات كمجلدات</h2>
+              {/* Dossiers de Catégories */}
+              <h2 className="text-3xl font-black mb-8">Explorer par Catégorie</h2>
               <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 gap-6">
                 <div onClick={() => {setViewMode('explorer'); setActiveGroup(null);}} className="folder-card p-8 rounded-[2rem] flex flex-col items-center text-center cursor-pointer">
                   <FolderIcon />
-                  <span className="mt-4 font-bold text-lg">الكل</span>
-                  <span className="text-xs text-zinc-600 mt-1 uppercase">مجلد عام</span>
+                  <span className="mt-4 font-bold text-lg">Toutes</span>
+                  <span className="text-xs text-zinc-600 mt-1 uppercase">Dossier Principal</span>
                 </div>
                 {groups.slice(0, 11).map(group => (
                   <div key={group} onClick={() => {setActiveGroup(group); setViewMode('explorer');}} className="folder-card p-8 rounded-[2rem] flex flex-col items-center text-center cursor-pointer">
                     <FolderIcon />
                     <span className="mt-4 font-bold text-lg truncate w-full px-2">{group}</span>
-                    <span className="text-[10px] text-zinc-600 mt-1 uppercase tracking-tighter">محتوى مخصص</span>
+                    <span className="text-[10px] text-zinc-600 mt-1 uppercase tracking-tighter">Contenu Dédié</span>
                   </div>
                 ))}
               </div>
@@ -198,9 +198,9 @@ const App: React.FC = () => {
           {(viewMode === 'explorer' || viewMode === 'favorites') && (
             <div className="animate-in fade-in duration-500">
                <div className="flex items-center justify-between mb-12">
-                  <h2 className="text-4xl font-black">{activeGroup || (viewMode === 'favorites' ? 'المفضلة' : 'كل القنوات')}</h2>
+                  <h2 className="text-4xl font-black">{activeGroup || (viewMode === 'favorites' ? 'Mes Favoris' : 'Toutes les chaînes')}</h2>
                   <div className="bg-zinc-900 px-6 py-2 rounded-full text-zinc-500 font-bold text-sm">
-                    {filteredChannels.length} محتوى
+                    {filteredChannels.length} éléments
                   </div>
                </div>
 
@@ -221,10 +221,10 @@ const App: React.FC = () => {
                         </div>
                         <div className="flex-1 min-w-0">
                           <h4 className="text-2xl font-black text-white truncate leading-tight group-hover:text-indigo-400 transition-colors">{channel.name}</h4>
-                          <p className="text-xs text-zinc-500 font-bold uppercase truncate mt-2">{channel.group || 'غير مصنف'}</p>
+                          <p className="text-xs text-zinc-500 font-bold uppercase truncate mt-2">{channel.group || 'Sans groupe'}</p>
                           <div className="mt-5 flex items-center gap-2">
                              <div className="w-2.5 h-2.5 rounded-full bg-green-500 animate-pulse"></div>
-                             <span className="text-[10px] font-bold text-zinc-600 uppercase tracking-widest">بث بجودة عالية</span>
+                             <span className="text-[10px] font-bold text-zinc-600 uppercase tracking-widest">En Direct • HD</span>
                           </div>
                         </div>
                       </div>
@@ -242,27 +242,27 @@ const App: React.FC = () => {
         </div>
       </main>
 
-      {/* مودال الاتصال */}
+      {/* Modal d'ajout de Playlist */}
       {showAddModal && (
         <div className="fixed inset-0 bg-black/95 backdrop-blur-2xl z-[100] flex items-center justify-center p-6">
           <div className="bg-[#0c0c0f] w-full max-w-2xl rounded-[4rem] border border-white/10 shadow-3xl p-12 animate-in zoom-in duration-300">
-            <h3 className="text-5xl font-black mb-8 italic text-royal-gradient leading-tight">اتصال بمصدر <br/> محتوى جديد</h3>
+            <h3 className="text-5xl font-black mb-8 italic text-royal-gradient leading-tight">Nouvelle <br/> Source de Contenu</h3>
             <div className="space-y-8">
               <div>
-                <label className="text-xs font-black text-zinc-600 uppercase block mb-3 mr-2">اسم القائمة</label>
+                <label className="text-xs font-black text-zinc-600 uppercase block mb-3 ml-2">Nom de la Playlist</label>
                 <input 
                   type="text" 
-                  placeholder="مثال: الاشتراك العالمي"
+                  placeholder="Ex: Mon Abonnement Premium"
                   className="w-full bg-zinc-900 border border-white/5 rounded-3xl py-6 px-8 focus:ring-2 focus:ring-indigo-500 outline-none transition-all font-bold text-xl"
                   value={newPlaylistName}
                   onChange={(e) => setNewPlaylistName(e.target.value)}
                 />
               </div>
               <div>
-                <label className="text-xs font-black text-zinc-600 uppercase block mb-3 mr-2">رابط M3U</label>
+                <label className="text-xs font-black text-zinc-600 uppercase block mb-3 ml-2">URL M3U / M3U8</label>
                 <input 
                   type="text" 
-                  placeholder="https://server.com/playlist.m3u"
+                  placeholder="https://serveur.com/playlist.m3u"
                   className="w-full bg-zinc-900 border border-white/5 rounded-3xl py-6 px-8 focus:ring-2 focus:ring-indigo-500 outline-none transition-all font-mono text-indigo-400"
                   value={newPlaylistUrl}
                   onChange={(e) => setNewPlaylistUrl(e.target.value)}
@@ -270,13 +270,13 @@ const App: React.FC = () => {
               </div>
             </div>
             <div className="mt-12 flex gap-6">
-              <button onClick={() => setShowAddModal(false)} className="flex-1 bg-zinc-800 text-white font-black py-6 rounded-[2rem]">إلغاء</button>
+              <button onClick={() => setShowAddModal(false)} className="flex-1 bg-zinc-800 text-white font-black py-6 rounded-[2rem]">Annuler</button>
               <button 
                 disabled={loading || !newPlaylistUrl}
                 onClick={handleAddPlaylist}
                 className="flex-2 bg-royal-gradient text-white font-black py-6 rounded-[2rem] shadow-2xl shadow-indigo-500/30 disabled:opacity-50"
               >
-                {loading ? 'جاري الاتصال...' : 'تأكيد الاتصال الآن'}
+                {loading ? 'Connexion...' : 'Confirmer la Connexion'}
               </button>
             </div>
           </div>
