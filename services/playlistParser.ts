@@ -10,16 +10,15 @@ export const parseM3U = (content: string, name: string): Playlist => {
     const line = lines[i].trim();
 
     if (line.startsWith('#EXTINF:')) {
-      // Extract info using regex
       const nameMatch = line.match(/,(.*)$/);
       const logoMatch = line.match(/tvg-logo="([^"]*)"/);
       const groupMatch = line.match(/group-title="([^"]*)"/);
       const tvgIdMatch = line.match(/tvg-id="([^"]*)"/);
 
       currentChannel = {
-        name: nameMatch ? nameMatch[1].trim() : 'Unknown Channel',
+        name: nameMatch ? nameMatch[1].trim() : 'قناة غير معروفة',
         logo: logoMatch ? logoMatch[1] : undefined,
-        group: groupMatch ? groupMatch[1] : 'Uncategorized',
+        group: groupMatch ? groupMatch[1] : 'غير مصنف',
         tvgId: tvgIdMatch ? tvgIdMatch[1] : undefined,
         id: Math.random().toString(36).substr(2, 9)
       };
@@ -34,18 +33,29 @@ export const parseM3U = (content: string, name: string): Playlist => {
 
   return {
     id: Math.random().toString(36).substr(2, 9),
-    name: name || 'Untitled Playlist',
+    name: name || 'قائمة بدون عنوان',
     channels,
     addedAt: Date.now()
   };
 };
 
 export const fetchPlaylistFromUrl = async (url: string): Promise<Playlist> => {
-  const response = await fetch(url);
-  if (!response.ok) throw new Error('Failed to fetch playlist');
-  const text = await response.text();
-  const name = url.split('/').pop() || 'Remote Playlist';
-  const playlist = parseM3U(text, name);
-  playlist.url = url;
-  return playlist;
+  try {
+    const response = await fetch(url);
+    if (!response.ok) throw new Error('فشل جلب القائمة');
+    const text = await response.text();
+    const name = url.split('/').pop()?.replace('.m3u', '') || 'اشتراك جديد';
+    const playlist = parseM3U(text, name);
+    playlist.url = url;
+    return playlist;
+  } catch (err) {
+    // محاولة جلب بديلة عبر وكيل CORS إذا فشل الجلب المباشر (مهم لـ Vercel)
+    console.warn("Direct fetch failed, trying proxy...");
+    const proxyUrl = `https://api.allorigins.win/get?url=${encodeURIComponent(url)}`;
+    const response = await fetch(proxyUrl);
+    const data = await response.json();
+    const playlist = parseM3U(data.contents, "اشتراك (عبر وكيل)");
+    playlist.url = url;
+    return playlist;
+  }
 };
