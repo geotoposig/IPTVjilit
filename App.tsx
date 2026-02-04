@@ -18,7 +18,6 @@ const App: React.FC = () => {
   const [newPlaylistUrl, setNewPlaylistUrl] = useState('');
   const [newPlaylistName, setNewPlaylistName] = useState('');
   const [loading, setLoading] = useState(false);
-  const [isPlayerFullscreen, setIsPlayerFullscreen] = useState(false);
 
   useEffect(() => {
     const saved = localStorage.getItem('iptv_playlists');
@@ -61,7 +60,7 @@ const App: React.FC = () => {
 
     return base.filter(c => 
       c.name.toLowerCase().includes(searchQuery.toLowerCase())
-    );
+    ).sort((a, b) => a.name.localeCompare(b.name));
   }, [activePlaylist, searchQuery, activeGroup, favorites, playlists]);
 
   const handleAddPlaylist = async () => {
@@ -76,7 +75,7 @@ const App: React.FC = () => {
       setNewPlaylistUrl('');
       setNewPlaylistName('');
     } catch (err) {
-      alert('Erreur lors du chargement de la liste.');
+      alert('Erreur lors du chargement. Vérifiez votre lien M3U.');
     } finally {
       setLoading(false);
     }
@@ -92,43 +91,36 @@ const App: React.FC = () => {
   };
 
   return (
-    <div className="flex h-screen w-full bg-[#f0f0f0] text-[#1a1a1a] overflow-hidden select-none">
+    <div className="flex h-screen w-full bg-[#f3f4f6] text-[#1a1a1a] overflow-hidden select-none">
       
-      {/* COLONNE 1 : NAVIGATION GLOBALE (Bord gauche) */}
-      <aside className="w-16 sidebar-main flex flex-col items-center py-6 gap-8 z-50">
-        <div className="text-[#e91e63] p-2 hover:bg-gray-100 rounded-lg cursor-pointer">
-          <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="2" y="7" width="20" height="15" rx="2" ry="2"></rect><polyline points="17 2 12 7 7 2"></polyline></svg>
-          <span className="block text-[8px] font-bold text-center mt-1">TV</span>
+      {/* 1. BARRE GLOBALE (Bord Gauche) */}
+      <aside className="w-16 sidebar-global flex flex-col items-center py-8 gap-10 z-50">
+        <div className="text-[#e91e63] p-2 bg-pink-50 rounded-xl cursor-pointer">
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><rect x="2" y="7" width="20" height="15" rx="2" ry="2"></rect><polyline points="17 2 12 7 7 2"></polyline></svg>
         </div>
-        <div className="text-gray-400 p-2 hover:bg-gray-100 rounded-lg cursor-pointer group">
-          <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="group-hover:text-gray-700"><rect x="2" y="2" width="20" height="8" rx="2" ry="2"></rect><rect x="2" y="14" width="20" height="8" rx="2" ry="2"></rect></svg>
-          <span className="block text-[8px] font-bold text-center mt-1 uppercase">Séries</span>
+        <div className="text-gray-400 p-2 hover:bg-gray-100 rounded-xl cursor-pointer">
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M19.82 2H4.18C2.97 2 2 2.97 2 4.18V19.82C2 21.03 2.97 22 4.18 22H19.82C21.03 22 22 21.03 22 19.82V4.18C22 2.97 21.03 2 19.82 2Z"/><path d="M7 2V22"/><path d="M17 2V22"/><path d="M2 12H22"/><path d="M2 7H7"/><path d="M2 17H7"/><path d="M17 17H22"/><path d="M17 7H22"/></svg>
         </div>
-        <div className="text-gray-400 p-2 hover:bg-gray-100 rounded-lg cursor-pointer group">
-          <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="group-hover:text-gray-700"><rect x="4" y="2" width="16" height="20" rx="2" ry="2"></rect><line x1="12" y1="18" x2="12" y2="18"></line></svg>
-          <span className="block text-[8px] font-bold text-center mt-1 uppercase">Films</span>
+        <div className="text-gray-400 p-2 hover:bg-gray-100 rounded-xl cursor-pointer" onClick={() => setShowAddModal(true)}>
+          <PlusIcon />
         </div>
-        <div className="text-gray-400 p-2 hover:bg-gray-100 rounded-lg cursor-pointer group" onClick={() => setShowAddModal(true)}>
-          <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="group-hover:text-gray-700"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
-        </div>
-        <div className="mt-auto text-gray-400 p-2 hover:bg-gray-100 rounded-lg cursor-pointer">
+        <div className="mt-auto text-gray-400 p-2 hover:bg-gray-100 rounded-xl cursor-pointer">
           <MenuIcon />
-          <span className="block text-[8px] font-bold text-center mt-1 uppercase">Menu</span>
         </div>
       </aside>
 
-      {/* COLONNE 2 : CATEGORIES (Bulles) */}
-      <aside className="w-20 sidebar-categories flex flex-col items-center py-4 gap-3 overflow-y-auto no-scrollbar z-40">
+      {/* 2. GROUPES / CATÉGORIES (Vertical) */}
+      <aside className="w-16 sidebar-groups flex flex-col items-center py-6 gap-3 overflow-y-auto no-scrollbar z-40">
         <div 
           onClick={() => setActiveGroup('AZ')}
-          className={`cat-bubble ${activeGroup === 'AZ' ? 'active' : ''}`}
+          className={`cat-bubble ${activeGroup === 'AZ' || !activeGroup ? 'active' : ''}`}
         >AZ</div>
         <div 
           onClick={() => setActiveGroup('Favorites')}
           className={`cat-bubble ${activeGroup === 'Favorites' ? 'active' : ''}`}
         >★</div>
         
-        <div className="w-10 h-[1px] bg-gray-200 my-1"></div>
+        <div className="w-8 h-[1px] bg-gray-200 my-2"></div>
 
         {groups.map(group => (
           <div 
@@ -137,144 +129,127 @@ const App: React.FC = () => {
             className={`cat-bubble uppercase ${activeGroup === group ? 'active' : ''}`}
             title={group}
           >
-            {group.substring(0, 3).toUpperCase()}
+            {group.substring(0, 2).toUpperCase()}
           </div>
         ))}
       </aside>
 
-      {/* COLONNE 3 : GRILLE DE CHAINES */}
-      <main className="flex-1 channel-grid-container flex flex-col relative overflow-hidden">
-        {/* Barre de recherche discrète */}
-        <div className="h-16 px-8 flex items-center bg-transparent border-b border-gray-200/50">
-          <div className="flex items-center gap-3 w-full max-w-md bg-white/50 px-4 py-2 rounded-lg border border-gray-200">
+      {/* 3. LISTE DES CHAINES (Panneau Central) */}
+      <section className="channel-list-panel flex flex-col z-30 shadow-lg">
+        {/* Recherche */}
+        <div className="p-4 border-b border-gray-100">
+          <div className="flex items-center gap-3 bg-gray-100 px-4 py-2 rounded-lg">
             <SearchIcon />
             <input 
               type="text" 
-              placeholder="Rechercher une chaîne..."
-              className="bg-transparent border-none outline-none w-full text-sm font-medium"
+              placeholder="Trouver une chaîne..."
+              className="bg-transparent border-none outline-none w-full text-xs font-bold"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
             />
           </div>
         </div>
 
-        {/* Liste des chaînes (Style Screenshot) */}
-        <div className="flex-1 overflow-y-auto p-6 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-2">
+        {/* Liste */}
+        <div className="flex-1 overflow-y-auto custom-scrollbar">
           {filteredChannels.length > 0 ? filteredChannels.map(channel => (
             <div 
               key={channel.id}
               onClick={() => setActiveChannel(channel)}
-              className={`channel-row flex items-center p-3 gap-4 ${activeChannel?.url === channel.url ? 'active' : ''}`}
+              className={`channel-item ${activeChannel?.url === channel.url ? 'active' : ''}`}
             >
-              <div className="w-16 h-12 bg-gray-300 rounded flex items-center justify-center overflow-hidden shrink-0 shadow-sm">
+              <div className="channel-logo-container">
                 {channel.logo ? (
                   <img src={channel.logo} alt="" className="w-full h-full object-contain" onError={(e) => (e.currentTarget.src = '')}/>
                 ) : (
-                  <div className="text-xs font-bold text-gray-500 uppercase">{channel.name.substring(0, 2)}</div>
+                  <span className="text-[10px] font-black text-gray-400">{channel.name.substring(0, 2).toUpperCase()}</span>
                 )}
               </div>
               <div className="flex-1 min-w-0">
-                <h4 className="text-sm font-bold text-gray-800 truncate uppercase leading-tight">{channel.name}</h4>
-                <div className="flex items-center gap-2 mt-1">
-                  <span className="text-[10px] font-bold text-gray-400 uppercase tracking-tighter">RAW / HD</span>
+                <h4 className="text-[13px] font-bold text-gray-800 truncate uppercase tracking-tight">{channel.name}</h4>
+                <div className="flex items-center gap-2 mt-0.5">
+                  <span className="text-[9px] font-bold text-gray-400 uppercase">DIRECT • HD</span>
                 </div>
               </div>
-              <div className="flex items-center gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
-                <button 
-                  onClick={(e) => toggleFavorite(channel, e)}
-                  className={`p-1.5 transition-colors ${favorites.includes(channel.url) ? 'text-yellow-500' : 'text-gray-400 hover:text-gray-600'}`}
-                >
-                  <HeartIcon filled={favorites.includes(channel.url)} />
-                </button>
-                <div className="text-gray-400 hover:text-gray-600 p-1.5">
-                  <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="1"></circle><circle cx="12" cy="5" r="1"></circle><circle cx="12" cy="19" r="1"></circle></svg>
-                </div>
-              </div>
+              <button 
+                onClick={(e) => toggleFavorite(channel, e)}
+                className={`p-1.5 transition-colors ${favorites.includes(channel.url) ? 'text-red-500' : 'text-gray-300 hover:text-gray-500'}`}
+              >
+                <HeartIcon filled={favorites.includes(channel.url)} />
+              </button>
             </div>
           )) : (
-            <div className="col-span-full flex flex-col items-center justify-center py-32 text-gray-400">
-               <svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1" strokeLinecap="round" strokeLinejoin="round" className="mb-4 opacity-20"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
-               <p className="font-bold">Aucune chaîne trouvée</p>
+            <div className="flex flex-col items-center justify-center py-20 text-gray-300 opacity-50 px-10 text-center">
+               <PlayIcon />
+               <p className="mt-4 text-xs font-bold">Aucune chaîne dans cette catégorie</p>
             </div>
           )}
         </div>
+      </section>
+
+      {/* 4. LECTEUR PRINCIPAL (Côté Droit) */}
+      <main className="player-main-panel">
+        {activeChannel ? (
+          <>
+            <VideoPlayer channel={activeChannel} />
+            <div className="player-overlay absolute inset-0 z-10"></div>
+            
+            {/* Info Overlay */}
+            <div className="absolute top-10 left-10 z-20 flex flex-col gap-1">
+               <div className="flex items-center gap-3">
+                  <span className="bg-[#e91e63] text-white text-[10px] font-black px-2 py-0.5 rounded tracking-widest uppercase">Live</span>
+                  <h2 className="text-white text-3xl font-black uppercase tracking-tight drop-shadow-lg">{activeChannel.name}</h2>
+               </div>
+               <p className="text-gray-400 text-sm font-bold uppercase tracking-widest drop-shadow-md">{activeChannel.group || 'Général'}</p>
+            </div>
+          </>
+        ) : (
+          <div className="h-full w-full flex flex-col items-center justify-center text-center p-20">
+             <div className="w-32 h-32 bg-gray-900 rounded-full flex items-center justify-center mb-8 border border-gray-800 shadow-2xl">
+                <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#e91e63" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+             </div>
+             <h2 className="text-white text-4xl font-black mb-4 uppercase italic tracking-tighter">IPTVjilit Pro</h2>
+             <p className="text-gray-500 text-lg font-medium max-w-md">Sélectionnez une chaîne dans la liste à gauche pour commencer le visionnage instantanément.</p>
+          </div>
+        )}
       </main>
 
-      {/* MINI PLAYER (Anchor-style) */}
-      {activeChannel && !isPlayerFullscreen && (
-        <div className="mini-player-container animate-in slide-in-from-right-10 duration-500 group">
-          <div className="absolute inset-0 bg-black">
-            <VideoPlayer channel={activeChannel} />
-          </div>
-          {/* Controls Overlay */}
-          <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex flex-col">
-            <div className="p-3 flex justify-between items-start">
-              <p className="text-white text-[10px] font-bold uppercase truncate pr-8">{activeChannel.name}</p>
-              <button 
-                onClick={() => setIsPlayerFullscreen(true)}
-                className="bg-white/20 hover:bg-white/40 p-1.5 rounded-lg text-white"
-              >
-                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="15 3 21 3 21 9"></polyline><polyline points="9 21 3 21 3 15"></polyline><line x1="21" y1="3" x2="14" y2="10"></line><line x1="3" y1="21" x2="10" y2="14"></line></svg>
-              </button>
-            </div>
-            <div className="mt-auto p-2 flex justify-end">
-               <button onClick={() => setActiveChannel(null)} className="text-white bg-red-600/80 p-1.5 rounded-lg">
-                  <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
-               </button>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* FULLSCREEN PLAYER */}
-      {activeChannel && isPlayerFullscreen && (
-        <div className="fixed inset-0 bg-black z-[100] animate-in fade-in duration-300">
-          <VideoPlayer channel={activeChannel} />
-          <div className="absolute top-8 left-8 flex items-center gap-4">
-             <button 
-              onClick={() => setIsPlayerFullscreen(false)}
-              className="bg-white/10 backdrop-blur-xl border border-white/20 text-white p-4 rounded-full hover:bg-white/20"
-             >
-               <ArrowLeftIcon />
-             </button>
-             <div>
-                <h2 className="text-white text-2xl font-black uppercase tracking-tight">{activeChannel.name}</h2>
-                <p className="text-white/50 text-xs font-bold uppercase tracking-widest">{activeChannel.group || 'En Direct'}</p>
-             </div>
-          </div>
-        </div>
-      )}
-
-      {/* MODAL AJOUT (Inspiré par le design épuré) */}
+      {/* Modal d'ajout */}
       {showAddModal && (
-        <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-[200] flex items-center justify-center p-4">
-          <div className="bg-white w-full max-w-lg rounded-2xl shadow-2xl overflow-hidden animate-in zoom-in duration-200">
-            <div className="p-8">
-              <h3 className="text-2xl font-black mb-6 text-gray-900">Ajouter une liste</h3>
-              <div className="space-y-4">
-                <input 
-                  type="text" 
-                  placeholder="Nom de la source"
-                  className="w-full bg-gray-50 border border-gray-200 rounded-xl py-4 px-6 focus:ring-2 focus:ring-[#e91e63]/20 outline-none transition-all font-bold"
-                  value={newPlaylistName}
-                  onChange={(e) => setNewPlaylistName(e.target.value)}
-                />
-                <input 
-                  type="text" 
-                  placeholder="URL M3U (ex: http://server.com/list.m3u)"
-                  className="w-full bg-gray-50 border border-gray-200 rounded-xl py-4 px-6 focus:ring-2 focus:ring-[#e91e63]/20 outline-none transition-all font-mono text-sm"
-                  value={newPlaylistUrl}
-                  onChange={(e) => setNewPlaylistUrl(e.target.value)}
-                />
+        <div className="fixed inset-0 bg-black/80 backdrop-blur-md z-[100] flex items-center justify-center p-6">
+          <div className="bg-white w-full max-w-lg rounded-[2.5rem] shadow-2xl overflow-hidden animate-in zoom-in duration-200">
+            <div className="p-10">
+              <h3 className="text-3xl font-black mb-8 text-gray-900 tracking-tighter">Nouveau flux TV</h3>
+              <div className="space-y-5">
+                <div className="space-y-2">
+                  <label className="text-[10px] font-black text-gray-400 uppercase ml-2">Titre du service</label>
+                  <input 
+                    type="text" 
+                    placeholder="Ex: Abonnement Platinum"
+                    className="w-full bg-gray-50 border border-gray-100 rounded-2xl py-4 px-6 focus:ring-4 focus:ring-[#e91e63]/10 outline-none transition-all font-bold"
+                    value={newPlaylistName}
+                    onChange={(e) => setNewPlaylistName(e.target.value)}
+                  />
+                </div>
+                <div className="space-y-2">
+                  <label className="text-[10px] font-black text-gray-400 uppercase ml-2">Lien de la Playlist (M3U)</label>
+                  <input 
+                    type="text" 
+                    placeholder="https://server.com/list.m3u"
+                    className="w-full bg-gray-50 border border-gray-100 rounded-2xl py-4 px-6 focus:ring-4 focus:ring-[#e91e63]/10 outline-none transition-all font-mono text-sm"
+                    value={newPlaylistUrl}
+                    onChange={(e) => setNewPlaylistUrl(e.target.value)}
+                  />
+                </div>
               </div>
-              <div className="mt-8 flex gap-3">
-                <button onClick={() => setShowAddModal(false)} className="flex-1 bg-gray-100 text-gray-600 font-bold py-4 rounded-xl hover:bg-gray-200">Annuler</button>
+              <div className="mt-10 flex gap-4">
+                <button onClick={() => setShowAddModal(false)} className="flex-1 bg-gray-100 text-gray-500 font-bold py-5 rounded-2xl hover:bg-gray-200 transition-colors">Annuler</button>
                 <button 
                   disabled={loading || !newPlaylistUrl}
                   onClick={handleAddPlaylist}
-                  className="flex-2 bg-[#e91e63] text-white font-bold py-4 rounded-xl shadow-lg shadow-pink-500/30 disabled:opacity-50"
+                  className="flex-[2] bg-[#e91e63] text-white font-bold py-5 rounded-2xl shadow-xl shadow-pink-500/30 disabled:opacity-50 transition-transform active:scale-95"
                 >
-                  {loading ? 'Chargement...' : 'Ajouter maintenant'}
+                  {loading ? 'Connexion en cours...' : 'Connecter le flux'}
                 </button>
               </div>
             </div>
